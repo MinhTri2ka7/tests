@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Media Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+      body {
+        background: #0f0f1a;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen text-gray-100">
+    <!-- Header -->
+    <header class="bg-gray-900/80 backdrop-blur-md border-b border-gray-800">
+      <div
+        class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between"
+      >
+        <h1 class="text-2xl font-bold">AI Media Studio</h1>
+        <nav class="hidden md:flex space-x-8 text-gray-300">
+          <a href="#voice" class="hover:text-white transition">Thu âm</a>
+          <a href="#text" class="hover:text-white transition">Upload Text</a>
+          <a href="#video" class="hover:text-white transition">Upload Video</a>
+          <a href="#generate" class="hover:text-white transition"
+            >Tạo Video AI</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <!-- Tab buttons -->
+      <div class="flex flex-wrap justify-center gap-4 mb-10">
+        <button
+          data-tab="voice"
+          class="tab-btn active px-6 py-3 rounded-lg bg-gray-800 border border-gray-700 hover:bg-gray-700 transition flex items-center gap-3"
+        >
+          <i class="fas fa-microphone"></i> Thu âm
+        </button>
+        <button
+          data-tab="text"
+          class="tab-btn px-6 py-3 rounded-lg bg-gray-800 border border-gray-700 hover:bg-gray-700 transition flex items-center gap-3"
+        >
+          <i class="fas fa-file-lines"></i> Upload Text
+        </button>
+        <button
+          data-tab="video"
+          class="tab-btn px-6 py-3 rounded-lg bg-gray-800 border border-gray-700 hover:bg-gray-700 transition flex items-center gap-3"
+        >
+          <i class="fas fa-video"></i> Upload Video
+        </button>
+        <button
+          data-tab="generate"
+          class="tab-btn px-6 py-3 rounded-lg bg-gray-800 border border-gray-700 hover:bg-gray-700 transition flex items-center gap-3"
+        >
+          <i class="fas fa-wand-magic-sparkles"></i> Tạo Video AI
+        </button>
+      </div>
+
+      <!-- Nội dung các tab -->
+      <div
+        class="bg-gray-900/70 backdrop-blur rounded-2xl p-8 shadow-2xl border border-gray-800"
+      >
+        <!-- 1. Thu âm -->
+        <div id="voice" class="tab-content">
+          <h2 class="text-3xl font-bold mb-8 text-center">
+            Thu âm bằng Microphone
+          </h2>
+          <div class="grid md:grid-cols-2 gap-10">
+            <div class="flex flex-col items-center justify-center space-y-6">
+              <div
+                class="w-40 h-40 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-6xl shadow-2xl"
+              >
+                <i class="fas fa-microphone"></i>
+              </div>
+              <div class="text-center space-y-4">
+                <button
+                  id="recordBtn"
+                  class="px-10 py-4 bg-red-600 hover:bg-red-700 rounded-full font-semibold text-lg transition shadow-lg"
+                >
+                  <i class="fas fa-circle mr-2"></i> Bắt đầu ghi âm
+                </button>
+                <p class="text-gray-400">
+                  Nhấn để ghi âm → AI sẽ chuyển giọng nói thành video
+                </p>
+              </div>
+              <div class="text-center space-y-2">
+                <button
+                  id="suggestBtn"
+                  class="px-8 py-3 bg-yellow-500 hover:bg-yellow-600 rounded-full font-semibold text-lg transition shadow-lg"
+                >
+                  💡 Gợi ý câu trả lời
+                </button>
+                <p id="suggestion" class="text-gray-300 mt-2 text-lg">
+                  Gợi ý sẽ hiển thị ở đây
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col space-y-6">
+              <h3 class="text-xl font-semibold mb-4 text-gray-300">
+                Video được tạo từ giọng nói
+              </h3>
+              <div
+                id="resultArea"
+                class="bg-black/50 border-2 border-dashed border-gray-700 rounded-xl w-full h-96 flex flex-col items-center justify-center"
+              >
+                <i class="fas fa-play-circle text-8xl text-gray-600 mb-4"></i>
+                <p class="text-gray-500 text-lg">
+                  Video sẽ xuất hiện ở đây sau khi xử lý
+                </p>
+              </div>
+              <h3 class="text-xl font-semibold mb-4 text-gray-300">
+                Video gợi ý
+              </h3>
+              <div
+                id="videoSuggestions"
+                class="grid grid-cols-1 gap-4 max-h-96 overflow-y-auto"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Upload Text -->
+        <div id="text" class="tab-content hidden">
+          <h2 class="text-3xl font-bold mb-8 text-center">Upload Văn bản</h2>
+          <div class="grid md:grid-cols-2 gap-10 items-start">
+            <div class="max-w-2xl mx-auto w-full">
+              <div
+                class="border-4 border-dashed border-gray-600 rounded-2xl p-16 text-center hover:border-gray-500 transition"
+              >
+                <i
+                  class="fas fa-cloud-upload-alt text-7xl text-gray-500 mb-6"
+                ></i>
+                <p class="text-xl mb-6 text-gray-400">
+                  Chọn hoặc kéo thả file .txt, .docx
+                </p>
+                <input
+                  type="file"
+                  accept=".txt,.docx"
+                  class="hidden"
+                  id="textFile"
+                />
+                <label
+                  for="textFile"
+                  class="inline-block px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold cursor-pointer transition"
+                >
+                  Chọn file từ máy
+                </label>
+              </div>
+            </div>
+            <div class="flex flex-col">
+              <h3 class="text-xl font-semibold mb-4 text-gray-300">
+                Video được tạo từ văn bản
+              </h3>
+              <div
+                id="textResult"
+                class="bg-black/50 border-2 border-dashed border-gray-700 rounded-xl w-full h-96 flex flex-col items-center justify-center"
+              >
+                <i class="fas fa-play-circle text-8xl text-gray-600 mb-4"></i>
+                <p class="text-gray-500 text-lg">
+                  Video sẽ hiển thị sau khi xử lý
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Upload Video -->
+        <div id="video" class="tab-content hidden">
+          <h2 class="text-3xl font-bold mb-8 text-center">Upload Video</h2>
+          <div class="grid md:grid-cols-2 gap-10 items-start">
+            <div class="max-w-2xl mx-auto w-full">
+              <div
+                class="border-4 border-dashed border-gray-600 rounded-2xl p-16 text-center hover:border-gray-500 transition"
+              >
+                <i class="fas fa-film text-7xl text-gray-500 mb-6"></i>
+                <p class="text-xl mb-6 text-gray-400">
+                  Kéo thả file video (mp4, mov, avi...)
+                </p>
+                <input
+                  type="file"
+                  accept="video/*"
+                  class="hidden"
+                  id="videoFile"
+                />
+                <label
+                  for="videoFile"
+                  class="inline-block px-8 py-4 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold cursor-pointer transition"
+                >
+                  Chọn video từ máy
+                </label>
+              </div>
+            </div>
+            <div class="flex flex-col">
+              <h3 class="text-xl font-semibold mb-4 text-gray-300">
+                Xem trước video
+              </h3>
+              <video
+                id="videoPreview"
+                class="bg-black/50 rounded-xl w-full h-96 object-contain hidden"
+                controls
+              ></video>
+              <div
+                id="videoPlaceholder"
+                class="bg-black/50 border-2 border-dashed border-gray-700 rounded-xl w-full h-96 flex flex-col items-center justify-center"
+              >
+                <i class="fas fa-play-circle text-8xl text-gray-600 mb-4"></i>
+                <p class="text-gray-500 text-lg">
+                  Video xem trước sẽ xuất hiện ở đây
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Tạo Video AI -->
+        <div id="generate" class="tab-content hidden">
+          <h2 class="text-3xl font-bold mb-8 text-center">Tạo Video bằng AI</h2>
+          <div class="grid md:grid-cols-2 gap-10">
+            <div class="space-y-6">
+              <div>
+                <label class="block text-lg mb-2 text-gray-300"
+                  >Nội dung / Kịch bản</label
+                >
+                <textarea
+                  rows="8"
+                  placeholder="Mô tả video bạn muốn tạo..."
+                  class="w-full p-4 rounded-lg bg-gray-800 border border-gray-700 focus:border-blue-500 outline-none resize-none"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block text-lg mb-2 text-gray-300"
+                  >Phong cách</label
+                >
+                <select
+                  class="w-full p-4 rounded-lg bg-gray-800 border border-gray-700 focus:border-blue-500 outline-none"
+                >
+                  <option>Realistic</option>
+                  <option>Animation 3D</option>
+                  <option>Anime</option>
+                  <option>Minimalist</option>
+                </select>
+              </div>
+              <button
+                class="w-full py-4 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 rounded-lg font-bold text-lg transition shadow-lg"
+              >
+                Tạo Video Ngay
+              </button>
+            </div>
+            <div class="flex flex-col">
+              <h3 class="text-xl font-semibold mb-4 text-gray-300">Kết quả</h3>
+              <div
+                class="bg-black/50 border-2 border-dashed border-gray-700 rounded-xl w-full h-96 flex flex-col items-center justify-center"
+              >
+                <i class="fas fa-play-circle text-8xl text-gray-600 mb-4"></i>
+                <p class="text-gray-500 text-lg">Video sẽ xuất hiện ở đây</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      id="cameraModal"
+      class="fixed inset-0 bg-black/70 flex items-center justify-center hidden z-50"
+    >
+      <div class="bg-gray-900 rounded-xl p-6 w-11/12 max-w-lg relative">
+        <h3 class="text-xl font-bold mb-4 text-white">Gợi ý Video</h3>
+        <video
+          id="cameraVideo"
+          autoplay
+          muted
+          playsinline
+          class="w-full h-64 bg-black rounded-lg"
+        ></video>
+        <div class="flex justify-between mt-4">
+          <button
+            id="stopCameraBtn"
+            class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 rounded-lg text-black font-semibold"
+          >
+            ⏹️ Dừng & Xem lại
+          </button>
+          <a
+            id="downloadCameraBtn"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-semibold hidden"
+            download="goi_y_video.mp4"
+            >⬇️ Tải về</a
+          >
+          <button
+            id="closeCameraBtn"
+            class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-white font-semibold"
+          >
+            ✖ Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Tab navigation
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".tab-btn")
+            .forEach((b) => b.classList.remove("active", "bg-gray-700"));
+          document
+            .querySelectorAll(".tab-content")
+            .forEach((c) => c.classList.add("hidden"));
+          btn.classList.add("active", "bg-gray-700");
+          document.getElementById(btn.dataset.tab).classList.remove("hidden");
+        });
+      });
+
+      // Gợi ý video
+
+      // Speech recognition
+      const startButton = document.getElementById("recordBtn");
+      const resultArea = document.getElementById("resultArea");
+      const videoSuggestions = document.getElementById("videoSuggestions");
+      const API_URL = "https://triphyllous-isidro-optometrical.ngrok-free.dev";
+      const API = API_URL + "/api/text";
+
+      async function sendText(text) {
+        const form = new FormData();
+        form.append("text", text);
+        form.append("play_immediate", true);
+
+        const res = await fetch(API, { method: "POST", body: form });
+        const data = await res.json();
+        console.log(data);
+
+        if (data.status === "ok") {
+          resultArea.innerHTML = `
+              <p class="success">Thành công! Đã tạo video ký hiệu</p>
+              <video controls autoplay loop style="margin-top:15px;">
+                <source src="${API_URL}${
+            data.video
+          }?t=${Date.now()}" type="video/mp4">
+                Trình duyệt không hỗ trợ video.
+              </video>
+              <p style="margin-top:15px; color:#666;">
+                <a href="${API_URL}${data.video}" download>Tải video về máy</a>
+              </p>`;
+        } else if (data.status === "queued") {
+          resultArea.innerHTML = `<p class="success">Đã đưa vào hàng đợi. Video sẽ sớm có trong thư mục /output</p>`;
+        } else {
+          throw new Error("Không tìm thấy video phù hợp");
+        }
+      }
+      async function result(text, index) {
+        const form = new FormData();
+        form.append("text", text);
+        const res = await fetch(API, {
+          method: "POST",
+          body: form,
+        });
+        const data = await res.json;
+        if (data.ok) {
+          videoSuggestions.insertAdjacentHTML(
+            "beforeend",
+            `
+              <div class="bg-gray-800 rounded-lg overflow-hidden">
+                <video class="w-full h-40" src="${API_URL}${data.video}" autoplay loop muted></video>
+                <p class="p-2 text-gray-300 text-sm">Video ${index}: ${text}</p>
+              </div>
+            `
+          );
+        }
+      }
+
+      startButton.addEventListener("click", async () => {
+        const recognition = new (window.SpeechRecognition ||
+          window.webkitSpeechRecognition)();
+        recognition.lang = "vi-VN";
+        recognition.interimResults = false;
+        recognition.onresult = (event) => {
+          sendText(event.results[0][0].transcript);
+        };
+        recognition.start();
+      });
+
+      // Upload Text
+      const textFile = document.getElementById("textFile");
+      const textResult = document.getElementById("textResult");
+      textFile.addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const ext = file.name.split(".").pop().toLowerCase();
+        let textOnly = "";
+        if (ext === "txt") {
+          textOnly = await file.text();
+        } else if (ext === "docx") {
+          const arbf = await file.arrayBuffer();
+          const zip = await JSZip.loadAsync(arbf);
+          const content = await zip.file("word/document.xml").async("text");
+          textOnly = content
+            .match(/<w:t[^>]*>(.*?)<\/w:t>/g)
+            ?.map((t) => t.replace(/<[^>]+>/g, ""))
+            .join(" ");
+        } else {
+          alert("Chỉ hỗ trợ file .txt hoặc .docx");
+          return;
+        }
+
+        const form = new FormData();
+        console.log(textOnly);
+        form.append("text", textOnly);
+        form.append("play_immediate", true);
+        const res = await fetch(API, { method: "POST", body: form });
+        const data = await res.json();
+        console.log(data);
+        if (data.status === "ok") {
+          textResult.innerHTML = `
+              <p class="success">Thành công! Đã tạo video ký hiệu</p>
+              <video controls autoplay loop style="margin-top:15px;">
+                <source src="${API_URL}${
+            data.video
+          }?t=${Date.now()}" type="video/mp4">
+                Trình duyệt không hỗ trợ video.
+              </video>
+              <p style="margin-top:15px; color:#666;">
+                <a href="${API_URL}${data.video}" download>Tải video về máy</a>
+              </p>`;
+        } else if (data.status === "queued") {
+          textResult.innerHTML = `<p class="success">Đã đưa vào hàng đợi. Video sẽ sớm có trong thư mục /output</p>`;
+        } else {
+          alert("Không tìm thấy video phù hợp");
+        }
+      });
+
+      // Upload Video preview
+      const videoFile = document.getElementById("videoFile");
+      const videoPreview = document.getElementById("videoPreview");
+      const videoPlaceholder = document.getElementById("videoPlaceholder");
+
+      videoFile.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        videoPreview.src = url;
+        videoPreview.classList.remove("hidden");
+        videoPlaceholder.classList.add("hidden");
+        const form = new FormData();
+        form.append("file", file); // tên field phải là "file" đúng như backend
+        const res = await fetch(API_URL + "/api/video", {
+          method: "POST",
+          body: form,
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const form = new FormData();
+          form.append("text", data.text);
+          form.append("play_immediate", true);
+          const resi = await fetch(API, { method: "POST", body: form });
+          const datas = await resi.json();
+          if (datas.status === "ok") {
+            videoPreview.src = `${API_URL}${datas.video}`;
+          }
+        } else {
+          console.log("Lỗi");
+        }
+      });
+      const suggestBtn = document.getElementById("suggestBtn");
+      suggestBtn.addEventListener("click", async () => {
+        cameraModal.classList.remove("hidden");
+        chunks = [];
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+          });
+          cameraVideo.style.transform = "scaleX(-1)";
+
+          cameraVideo.srcObject = stream;
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+          mediaRecorder.start();
+        } catch (err) {
+          alert("Không thể mở camera: " + err.message);
+          cameraModal.classList.add("hidden");
+        }
+      });
+
+      stopCameraBtn.addEventListener("click", async () => {
+        cameraModal.classList.add("hidden");
+
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop());
+        }
+
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(chunks, { type: "video/mp4" });
+          const videoURL = URL.createObjectURL(blob);
+
+          cameraVideo.srcObject = null;
+          cameraVideo.src = videoURL;
+          cameraVideo.muted = false;
+          cameraVideo.controls = true;
+          downloadCameraBtn.href = videoURL;
+          downloadCameraBtn.classList.remove("hidden");
+          resultArea.innerHTML = `
+              <p class="success">Thành công! Đã tạo video ký hiệu</p>
+              <video controls autoplay loop style="margin-top:15px;">
+                <source src="${videoURL}" type="video/mp4">
+                Trình duyệt không hỗ trợ video.
+              </video>
+              <p style="margin-top:15px; color:#666;">
+              </p>`;
+          // Gửi lên API
+          const formData = new FormData();
+          formData.append("video", blob);
+          formData.append("context", "statement");
+          let Videoresult = [];
+          try {
+            const res = await fetch("/api/translate", {
+              method: "POST",
+              body: formData,
+            });
+
+            const data = await res.json();
+            console.log(data);
+            if(data.ok){
+            result(data.translation,1);
+            result(data.alternatives[0],2);
+            result(data.alternatives[1],3);
+            result(data.alternatives[2],4);}
+          } catch (err) {
+            console.error("Lỗi fetch:", err);
+          }
+        };
+      });
+    </script>
+  </body>
+</html>
