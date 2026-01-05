@@ -322,7 +322,7 @@
         const startButton = document.getElementById("recordBtn");
         const resultArea = document.getElementById("resultArea");
         const videoSuggestions = document.getElementById("videoSuggestions");
-        const API_URL = "https://triphyllous-isidro-optometrical.ngrok-free.dev";
+        const API_URL = "https://handtalker.click";
         const API = API_URL + "/api/text";
 
         async function sendText(text) {
@@ -352,31 +352,34 @@
             throw new Error("Không tìm thấy video phù hợp");
           }
         }
-        function speakText(text) {
-          speechSynthesis.cancel();
+        async function speakText(text) {
+  if (!text) return;
 
-          const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = "vi-VN";
+  try {
+    const res = await fetch(API_URL + "/api/tts", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        text: text,
+        lang: "vi",
+      }),
+    });
 
-          const voices = speechSynthesis.getVoices();
+    const data = await res.json();
 
-          // Chọn voice tiếng Việt (ưu tiên Google)
-          const viVoice = voices.find(
-            (v) =>
-              v.lang === "vi-VN" &&
-              (v.name.toLowerCase().includes("google") || true)
-          );
+    if (data.status === "ok" && data.audio) {
+      const audio = new Audio(API_URL + data.audio + "?t=" + Date.now());
+      audio.play();
+    } else {
+      console.error("TTS API lỗi:", data);
+    }
+  } catch (err) {
+    console.error("Không gọi được TTS API:", err);
+  }
+}
 
-          if (viVoice) {
-            utterance.voice = viVoice;
-          }
-
-          utterance.rate = 1;
-          utterance.pitch = 1;
-          utterance.volume = 1;
-
-          speechSynthesis.speak(utterance);
-        }
 
         async function result(text) {
           console.log(text)
